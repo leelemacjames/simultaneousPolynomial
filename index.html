@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding Polynomial Roots</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .controls-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .coefficient-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .coeff-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .coeff-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        .value-slider {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e9ecef;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .value-display {
+            text-align: center;
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        #canvas {
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .equation-display {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #856404;
+            line-height: 1.6;
+        }
+        
+        .roots-display {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .roots-display h3 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        
+        .root-list {
+            color: #155724;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+        }
+        
+        .practice-section {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .practice-section h3 {
+            color: #0d47a1;
+            margin-bottom: 15px;
+        }
+        
+        .problem {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .problem-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0d47a1;
+        }
+        
+        .answer-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .answer-input input {
+            padding: 8px;
+            border: 2px solid #2196F3;
+            border-radius: 5px;
+            font-size: 1em;
+            width: 100px;
+        }
+        
+        .check-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .check-btn:hover {
+            background: #1976D2;
+        }
+        
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Understanding Polynomial Roots</h1>
+        <p class="subtitle">From Linear to Cubic: Discovering the Connection Between Graphs and Solutions</p>
+        
+        <div class="equation-display" id="equation">
+            p(x) = 0
+        </div>
+        
+        <div class="main-content">
+            <div class="controls-section">
+                <h2 style="margin-bottom: 20px; color: #667eea;">Polynomial Coefficients</h2>
+                
+                <div class="coefficient-group">
+                    <div class="coeff-header">
+                        <span class="coeff-label">d (constant term)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleD" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <input type="range" id="sliderD" class="value-slider" min="-5" max="5" step="0.1" value="2">
+                    <div class="value-display" id="valueD">2.0</div>
+                </div>
+                
+                <div class="coefficient-group">
+                    <div class="coeff-header">
+                        <span class="coeff-label">c (coefficient of x)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleC">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="cControls" class="disabled">
+                        <input type="range" id="sliderC" class="value-slider" min="-5" max="5" step="0.1" value="0">
+                        <div class="value-display" id="valueC">0.0</div>
+                    </div>
+                </div>
+                
+                <div class="coefficient-group">
+                    <div class="coeff-header">
+                        <span class="coeff-label">b (coefficient of x²)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleB">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="bControls" class="disabled">
+                        <input type="range" id="sliderB" class="value-slider" min="-3" max="3" step="0.1" value="0">
+                        <div class="value-display" id="valueB">0.0</div>
+                    </div>
+                </div>
+                
+                <div class="coefficient-group">
+                    <div class="coeff-header">
+                        <span class="coeff-label">a (coefficient of x³)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleA">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="aControls" class="disabled">
+                        <input type="range" id="sliderA" class="value-slider" min="-2" max="2" step="0.1" value="0">
+                        <div class="value-display" id="valueA">0.0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <canvas id="canvas" width="600" height="600"></canvas>
+                
+                <div class="roots-display" id="rootsDisplay" style="margin-top: 20px;">
+                    <h3>📍 Roots (x-intercepts where p(x) = 0):</h3>
+                    <div class="root-list" id="rootsList">Enable coefficient c to see roots...</div>
+                </div>
+                
+                <div class="info-box" style="margin-top: 20px;">
+                    <h3>🎯 Key Concept</h3>
+                    <p><strong>Start simple:</strong> With only coefficient <em>d</em> active, you have a horizontal line. 
+                    Add <em>c</em> and you get a slanted line (y = mx + c form). 
+                    Notice how adding higher-order terms (b for x², a for x³) creates more intersections with the x-axis. 
+                    <strong>Important:</strong> The coefficient names (a, b, c, d) are just labels - what matters is the power of x!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>📊 Remember: Systems of Linear Equations?</h3>
+            <p>You've solved systems like finding where two lines meet. Let's revisit the coordinate axes themselves as equations:</p>
+            <div style="background: white; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-family: 'Courier New', monospace; font-size: 1.1em;">
+                    <span style="color: #ff6b6b; font-weight: bold;">[1]</span>
+                    <span><strong style="color: #ff6b6b;">y = 0</strong> (the x-axis - horizontal line)</span>
+                    <span style="color: #667eea; font-weight: bold;">[2]</span>
+                    <span><strong style="color: #667eea;">x = 0</strong> (the y-axis - vertical line)</span>
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #e9ecef; color: #856404;">
+                    <strong>Key insight:</strong> These two equations intersect at (0, 0) - the origin!
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>💡 What Are "Solutions" and "Roots"?</h3>
+            <p>Finding roots is just solving a system of equations! We're finding where two graphs meet:</p>
+            <div style="background: white; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-family: 'Courier New', monospace; font-size: 1.1em;">
+                    <span style="color: #ff6b6b; font-weight: bold;">[1]</span>
+                    <span style="display: flex; align-items: center;">
+                        <strong style="color: #ff6b6b;">y</strong>
+                        <strong style="margin: 0 10px;">=</strong>
+                        <strong style="color: #ff6b6b;">0</strong>
+                    </span>
+                    <span style="color: #667eea; font-weight: bold;">[2]</span>
+                    <span style="display: flex; align-items: center;">
+                        <strong style="color: #667eea;">y</strong>
+                        <strong style="margin: 0 10px;">=</strong>
+                        <strong style="color: #667eea;">ax³ + bx² + cx + d</strong>
+                    </span>
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #e9ecef; color: #155724;">
+                    <strong>The solution:</strong> Where the red line (y=0, the x-axis) intersects the blue curve (your polynomial). These x-values are the <strong>roots</strong>!
+                </div>
+            </div>
+            <p style="margin-top: 15px;">Try toggling coefficients and watch how the number of intersection points (roots) changes!</p>
+        </div>
+        
+        <div class="practice-section">
+            <h3>✏️ Practice Problems</h3>
+            <p style="margin-bottom: 15px; color: #0d47a1;">Read the roots from the graph and type them in. Round to 1 decimal place.</p>
+            
+            <div class="problem">
+                <div class="problem-text">Problem 1: Set d=2, c=1, others=0.</div>
+                <div style="background: #f0f8ff; padding: 10px; border-radius: 5px; margin: 10px 0; font-family: 'Courier New', monospace;">
+                    Solve: p(x) = <strong>x + 2</strong> = 0
+                </div>
+                <div style="color: #0d47a1; margin-bottom: 10px;">Find the root:</div>
+                <div class="answer-input">
+                    <label>x = </label>
+                    <input type="number" id="ans1" step="0.1">
+                    <button class="check-btn" onclick="checkAnswer(1, [-2.0])">Check</button>
+                </div>
+                <div id="feedback1" class="feedback" style="display: none;"></div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-text">Problem 2: Set d=-3, c=2, b=1, a=0.</div>
+                <div style="background: #f0f8ff; padding: 10px; border-radius: 5px; margin: 10px 0; font-family: 'Courier New', monospace;">
+                    Solve: p(x) = <strong>x² + 2x - 3</strong> = 0
+                </div>
+                <div style="color: #0d47a1; margin-bottom: 10px;">How many roots does this quadratic have?</div>
+                <div class="answer-input">
+                    <label>Number of roots = </label>
+                    <input type="number" id="ans2">
+                    <button class="check-btn" onclick="checkAnswer(2, [2])">Check</button>
+                </div>
+                <div id="feedback2" class="feedback" style="display: none;"></div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-text">Problem 3: Set d=4, c=0, b=-4, a=1.</div>
+                <div style="background: #f0f8ff; padding: 10px; border-radius: 5px; margin: 10px 0; font-family: 'Courier New', monospace;">
+                    Solve: p(x) = <strong>x³ - 4x + 4</strong> = 0
+                </div>
+                <div style="color: #0d47a1; margin-bottom: 10px;">Find all three roots (separate with commas):</div>
+                <div class="answer-input">
+                    <label>x = </label>
+                    <input type="text" id="ans3" placeholder="e.g., -2, 0, 2">
+                    <button class="check-btn" onclick="checkAnswer(3, [-2, 0, 2], true)">Check</button>
+                </div>
+                <div id="feedback3" class="feedback" style="display: none;"></div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-text">Challenge: Create a cubic with exactly 1 real root.</div>
+                <div style="background: #fff9e6; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                    <strong>Goal:</strong> Find coefficients so that p(x) = ax³ + bx² + cx + d has only ONE intersection with y = 0
+                </div>
+                <div class="answer-input">
+                    <textarea id="ans4" style="width: 100%; padding: 8px; border: 2px solid #2196F3; border-radius: 5px; min-height: 60px;" placeholder="Describe your coefficients (e.g., a=1, b=0, c=3, d=-1)..."></textarea>
+                </div>
+                <div style="margin-top: 10px; color: #0d47a1; font-size: 0.9em;">
+                    <strong>Hint:</strong> Make 'a' non-zero and adjust other coefficients so the curve doesn't cross y=0 three times.
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: #f8f9fa; border: 2px solid #667eea; border-radius: 10px; padding: 20px; margin-top: 30px; text-align: center;">
+            <h3 style="color: #667eea; margin-bottom: 10px;">📚 Additional Practice</h3>
+            <p style="color: #333; margin-bottom: 15px;">Ready to practice factorising quadratics algebraically?</p>
+            <a href="https://www.mathsgenie.co.uk/questions-factorising-quadratics.html" 
+               target="_blank" 
+               style="display: inline-block; background: #667eea; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: background 0.3s;"
+               onmouseover="this.style.background='#5568d3'" 
+               onmouseout="this.style.background='#667eea'">
+                Maths Genie: Factorising Quadratics Questions
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Coefficient values
+        let coeffs = { a: 0, b: 0, c: 0, d: 2 };
+        let active = { a: false, b: false, c: false, d: true };
+        
+        // Setup toggles and sliders
+        ['a', 'b', 'c', 'd'].forEach(coeff => {
+            const toggle = document.getElementById(`toggle${coeff.toUpperCase()}`);
+            const slider = document.getElementById(`slider${coeff.toUpperCase()}`);
+            const value = document.getElementById(`value${coeff.toUpperCase()}`);
+            const controls = document.getElementById(`${coeff}Controls`);
+            
+            if (toggle) {
+                toggle.addEventListener('change', () => {
+                    active[coeff] = toggle.checked;
+                    if (controls) {
+                        controls.classList.toggle('disabled', !toggle.checked);
+                    }
+                    if (!toggle.checked) {
+                        coeffs[coeff] = 0;
+                        if (slider) slider.value = 0;
+                        if (value) value.textContent = '0.0';
+                    } else {
+                        coeffs[coeff] = parseFloat(slider.value);
+                        if (value) value.textContent = coeffs[coeff].toFixed(1);
+                    }
+                    draw();
+                });
+            }
+            
+            if (slider) {
+                slider.addEventListener('input', () => {
+                    if (active[coeff]) {
+                        coeffs[coeff] = parseFloat(slider.value);
+                        value.textContent = coeffs[coeff].toFixed(1);
+                        draw();
+                    }
+                });
+            }
+        });
+        
+        function polynomial(x) {
+            return coeffs.a * x**3 + coeffs.b * x**2 + coeffs.c * x + coeffs.d;
+        }
+        
+        function findRoots() {
+            const roots = [];
+            const step = 0.01;
+            const range = 10;
+            
+            let prevY = polynomial(-range);
+            for (let x = -range + step; x <= range; x += step) {
+                const y = polynomial(x);
+                if (prevY * y <= 0 && Math.abs(y) < 0.1) {
+                    // Refine root with bisection
+                    let a = x - step, b = x;
+                    for (let i = 0; i < 20; i++) {
+                        const mid = (a + b) / 2;
+                        const midY = polynomial(mid);
+                        if (Math.abs(midY) < 1e-6) {
+                            roots.push(mid);
+                            break;
+                        }
+                        if (polynomial(a) * midY < 0) b = mid;
+                        else a = mid;
+                    }
+                    if (roots.length === 0 || Math.abs(x - roots[roots.length - 1]) > 0.05) {
+                        roots.push((a + b) / 2);
+                    }
+                }
+                prevY = y;
+            }
+            
+            // Remove duplicates
+            return roots.filter((r, i) => i === 0 || Math.abs(r - roots[i-1]) > 0.1);
+        }
+        
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Setup coordinate system
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = 40; // pixels per unit
+            
+            // Draw grid
+            ctx.strokeStyle = '#e9ecef';
+            ctx.lineWidth = 1;
+            for (let i = -10; i <= 10; i++) {
+                // Vertical lines
+                ctx.beginPath();
+                ctx.moveTo(centerX + i * scale, 0);
+                ctx.lineTo(centerX + i * scale, canvas.height);
+                ctx.stroke();
+                
+                // Horizontal lines
+                ctx.beginPath();
+                ctx.moveTo(0, centerY + i * scale);
+                ctx.lineTo(canvas.width, centerY + i * scale);
+                ctx.stroke();
+            }
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            // X-axis (y=0) - highlighted in red
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+            
+            // Label x-axis as y=0
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('y = 0', canvas.width - 60, centerY - 10);
+            
+            // Y-axis (x=0) - highlighted in blue
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+            
+            // Label y-axis as x=0
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('x = 0', centerX + 10, 20);
+            
+            // Add standard x and y labels too
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('x', canvas.width - 20, centerY + 25);
+            ctx.fillText('y', centerX - 25, 20);
+            
+            // Draw polynomial
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            let started = false;
+            for (let px = 0; px <= canvas.width; px++) {
+                const x = (px - centerX) / scale;
+                const y = polynomial(x);
+                const py = centerY - y * scale;
+                
+                if (py >= -100 && py <= canvas.height + 100) {
+                    if (!started) {
+                        ctx.moveTo(px, py);
+                        started = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+            }
+            ctx.stroke();
+            
+            // Find and mark roots
+            const roots = findRoots();
+            ctx.fillStyle = '#28a745';
+            roots.forEach(root => {
+                const px = centerX + root * scale;
+                const py = centerY;
+                
+                // Draw circle at root
+                ctx.beginPath();
+                ctx.arc(px, py, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Label root
+                ctx.fillStyle = '#155724';
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText(`x = ${root.toFixed(2)}`, px - 30, py - 15);
+                ctx.fillStyle = '#28a745';
+            });
+            
+            // Update equation display
+            let equation = 'p(x) = ';
+            const terms = [];
+            
+            if (active.a && coeffs.a !== 0) {
+                terms.push(`${coeffs.a > 0 && terms.length > 0 ? '+' : ''}${coeffs.a.toFixed(1)}x³`);
+            }
+            if (active.b && coeffs.b !== 0) {
+                terms.push(`${coeffs.b > 0 && terms.length > 0 ? '+' : ''}${coeffs.b.toFixed(1)}x²`);
+            }
+            if (active.c && coeffs.c !== 0) {
+                terms.push(`${coeffs.c > 0 && terms.length > 0 ? '+' : ''}${coeffs.c.toFixed(1)}x`);
+            }
+            if (active.d) {
+                terms.push(`${coeffs.d > 0 && terms.length > 0 ? '+' : ''}${coeffs.d.toFixed(1)}`);
+            }
+            
+            equation += terms.length > 0 ? terms.join(' ') : '0';
+            document.getElementById('equation').textContent = equation;
+            
+            // Update roots display
+            const rootsList = document.getElementById('rootsList');
+            if (roots.length === 0) {
+                if (!active.c && !active.b && !active.a) {
+                    rootsList.textContent = 'Enable coefficient c or higher to see roots...';
+                } else if (active.d && coeffs.d === 0) {
+                    rootsList.textContent = 'Root at x = 0 (graph passes through origin)';
+                } else {
+                    rootsList.textContent = 'No real roots (graph doesn\'t cross y = 0)';
+                }
+            } else {
+                rootsList.innerHTML = roots.map(r => `x = ${r.toFixed(2)}`).join('<br>');
+            }
+        }
+        
+        function checkAnswer(problemNum, correct, isMultiple = false) {
+            const input = document.getElementById(`ans${problemNum}`);
+            const feedback = document.getElementById(`feedback${problemNum}`);
+            
+            let isCorrect = false;
+            
+            if (isMultiple) {
+                const answers = input.value.split(',').map(s => parseFloat(s.trim())).sort((a,b) => a-b);
+                const correctSorted = correct.sort((a,b) => a-b);
+                isCorrect = answers.length === correctSorted.length && 
+                           answers.every((val, i) => Math.abs(val - correctSorted[i]) < 0.2);
+            } else {
+                const answer = parseFloat(input.value);
+                isCorrect = correct.some(c => Math.abs(answer - c) < 0.2);
+            }
+            
+            feedback.style.display = 'block';
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ Correct! Well done.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = '✗ Not quite. Check the graph and try again.';
+            }
+        }
+        
+        // Initial draw
+        draw();
+    </script>
+</body>
+</html>
